@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>被埋没的天赋 | 找回你成长中遗失的光芒</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-top: 30px;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        h2 {
+            color: #34495e;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        .desc {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        .btn {
+            display: block;
+            width: 200px;
+            height: 48px;
+            line-height: 48px;
+            text-align: center;
+            background: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 30px auto;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #8e44ad;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(155,89,182,0.3);
+        }
+        .question {
+            margin: 20px 0;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .option {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+        .option:hover {
+            border-color: #9b59b6;
+            background: #fcf1fc;
+        }
+        .option.selected {
+            background: #9b59b6;
+            color: white;
+            border-color: #9b59b6;
+        }
+        .result-card {
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f6fa 0%, #e8daef 100%);
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .talent-name {
+            font-size: 2rem;
+            color: #8e44ad;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .result-desc {
+            line-height: 1.8;
+            margin: 15px 0;
+            color: #34495e;
+            font-size: 1.05rem;
+        }
+        .result-trait {
+            margin: 25px 0;
+        }
+        .trait-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .limit-tip {
+            color: #e74c3c;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        /* 雷达图容器样式 */
+        .radar-container {
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            margin: 0 auto 30px;
+        }
+        .talent-tag {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #8e44ad;
+            color: white;
+            border-radius: 20px;
+            margin: 0 5px 8px;
+            font-size: 0.9rem;
+        }
+        .tag-group {
+            text-align: center;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin-top: 15px;
+            }
+            .btn {
+                width: 100%;
+            }
+            .radar-container {
+                height: 300px;
+            }
+            .talent-name {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+    <!-- 引入Chart.js用于绘制雷达图 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 欢迎页 -->
+        <div id="welcome-page" class="page active">
+            <h1>✨ 被埋没的天赋测评</h1>
+            <h2>找回你成长中遗失的光芒</h2>
+            <p class="desc">
+                每个人都有与生俱来的天赋，却在成长中因外界期待、自我怀疑、现实压力等原因被渐渐埋没。<br>
+                25道题，解锁你被遗忘的天赋密码，看清它被埋没的原因，以及如何重新唤醒这份珍贵的自己（每日限测3次）
+            </p>
+            <div id="limit-tip" class="limit-tip"></div>
+            <button id="start-btn" class="btn">开始探索</button>
+        </div>
+
+        <!-- 测试题页面 -->
+        <div id="test-page" class="page">
+            <h1>请选择最贴合你的真实感受与经历</h1>
+            <div id="questions-container"></div>
+            <button id="submit-btn" class="btn" disabled>提交答案</button>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-page" class="page">
+            <h1>你的被埋没天赋是...</h1>
+            <!-- 雷达图容器 -->
+            <div class="radar-container">
+                <canvas id="talentRadarChart"></canvas>
+            </div>
+            <div class="result-card">
+                <div class="talent-name" id="talent-name"></div>
+                <div class="tag-group" id="talent-tags"></div>
+                <div class="result-desc" id="talent-desc"></div>
+                <div class="result-trait">
+                    <div class="trait-title">📜 天赋被埋没的原因</div>
+                    <div id="talent-reason"></div>
+                </div>
+                <div class="result-trait">
+                    <div class="trait-title">🌟 重新唤醒天赋的建议</div>
+                    <div id="talent-suggestion"></div>
+                </div>
+                <div class="result-trait">
+                    <div class="trait-title">💡 天赋适配的场景</div>
+                    <div id="talent-scene"></div>
+                </div>
+            </div>
+            <button id="restart-btn" class="btn">重新测评</button>
+        </div>
+
+        <!-- 加载页 -->
+        <div id="loading-page" class="page">
+            <div class="loading">正在解析你的天赋密码... ✨</div>
+        </div>
+    </div>
+
+    <script>
+        // 核心配置
+        const CONFIG = {
+            maxTimes: 3, // 每日最大测评次数
+            expireHours: 24, // 次数重置时间（小时）
+            ipApi: "https://ipapi.co/json/" // 获取IP的第三方API
+        };
+
+        // 天赋维度定义（雷达图轴）
+        const TALENT_DIMENSIONS = [
+            { key: "creativity", name: "创造力" },
+            { key: "empathy", name: "共情力" },
+            { key: "logic", name: "逻辑思维" },
+            { key: "expression", name: "表达力" },
+            { key: "handsOn", name: "动手能力" },
+            { key: "observation", name: "观察力" },
+            { key: "intuition", name: "直觉力" },
+            { key: "focus", name: "专注力" },
+            { key: "adaptability", name: "适应力" },
+            { key: "leadership", name: "领导力" }
+        ];
+
+        // 25道测试题目（贴合成长场景，对应天赋维度分值）
+        const QUESTIONS = [
+            {
+                id: 1,
+                title: "童年时，你是否经常对着一个物品/场景，脑补出完整的故事或画面？",
+                options: [
+                    { text: "经常，能编出很长的故事", value: { creativity: 5, intuition: 3 } },
+                    { text: "偶尔，会有一些小想法", value: { creativity: 3, intuition: 2 } },
+                    { text: "很少，只关注眼前的东西", value: { creativity: 1, observation: 2 } },
+                    { text: "几乎没有，觉得没意义", value: { creativity: 0, logic: 2 } }
+                ]
+            },
+            {
+                id: 2,
+                title: "当朋友情绪低落时，你是否能精准感知到他没说出口的委屈？",
+                options: [
+                    { text: "总能精准捕捉，甚至比他自己还清楚", value: { empathy: 5, observation: 3 } },
+                    { text: "能感觉到不对，但说不准具体原因", value: { empathy: 3, observation: 2 } },
+                    { text: "要等他说出来才知道", value: { empathy: 1, expression: 2 } },
+                    { text: "不太能察觉，觉得是小事", value: { empathy: 0, logic: 2 } }
+                ]
+            },
+            {
+                id: 3,
+                title: "小时候解数学题/玩解谜游戏，你是否能快速找到规律？",
+                options: [
+                    { text: "很快，甚至能找到多种解法", value: { logic: 5, focus: 3 } },
+                    { text: "比同龄人快一点，需要稍作思考", value: { logic: 3, focus: 2 } },
+                    { text: "和大家差不多，按步骤来才行", value: { logic: 2, adaptability: 2 } },
+                    { text: "很慢，总找不到思路", value: { logic: 0, creativity: 2 } }
+                ]
+            },
+            {
+                id: 4,
+                title: "童年时，你是否喜欢对着镜子/家人，滔滔不绝地分享自己的想法？",
+                options: [
+                    { text: "特别喜欢，能说很久不重样", value: { expression: 5, leadership: 3 } },
+                    { text: "喜欢，但只对熟悉的人说", value: { expression: 3, empathy: 2 } },
+                    { text: "一般，问了才说", value: { expression: 2, adaptability: 2 } },
+                    { text: "不喜欢，觉得说出来麻烦", value: { expression: 0, focus: 2 } }
+                ]
+            },
+            {
+                id: 5,
+                title: "小时候拆玩具/组装东西，你是否能无师自通？",
+                options: [
+                    { text: "能，拆了还能装回去，甚至改造", value: { handsOn: 5, creativity: 3 } },
+                    { text: "能拆，但装回去需要一点尝试", value: { handsOn: 3, logic: 2 } },
+                    { text: "不敢拆，怕装不回去", value: { handsOn: 1, adaptability: 2 } },
+                    { text: "没兴趣，觉得不如玩别的", value: { handsOn: 0, expression: 2 } }
+                ]
+            },
+            {
+                id: 6,
+                title: "你是否能注意到别人忽略的细节（比如他人的微表情、环境的变化）？",
+                options: [
+                    { text: "总能注意到，细节控", value: { observation: 5, empathy: 3 } },
+                    { text: "经常注意到，比身边人细", value: { observation: 3, focus: 2 } },
+                    { text: "偶尔注意到，看心情", value: { observation: 2, intuition: 2 } },
+                    { text: "很少注意到，粗线条", value: { observation: 0, leadership: 2 } }
+                ]
+            },
+            {
+                id: 7,
+                title: "做选择时，你是否靠“感觉”就能选对，哪怕说不出理由？",
+                options: [
+                    { text: "经常，直觉超准", value: { intuition: 5, creativity: 3 } },
+                    { text: "偶尔，有时准有时不准", value: { intuition: 3, empathy: 2 } },
+                    { text: "很少，必须分析清楚才选", value: { intuition: 1, logic: 2 } },
+                    { text: "从不，觉得直觉不可靠", value: { intuition: 0, focus: 2 } }
+                ]
+            },
+            {
+                id: 8,
+                title: "小时候做喜欢的事（比如画画/搭积木），是否能沉浸很久不分心？",
+                options: [
+                    { text: "能沉浸几小时，外界干扰没用", value: { focus: 5, creativity: 3 } },
+                    { text: "能沉浸1-2小时，偶尔分心", value: { focus: 3, handsOn: 2 } },
+                    { text: "只能专注半小时左右", value: { focus: 2, adaptability: 2 } },
+                    { text: "容易分心，做一会儿就想换", value: { focus: 0, expression: 2 } }
+                ]
+            },
+            {
+                id: 9,
+                title: "转学/换环境时，你是否能快速融入新集体？",
+                options: [
+                    { text: "超快，很快找到新朋友", value: { adaptability: 5, leadership: 3 } },
+                    { text: "比较快，1-2周就能适应", value: { adaptability: 3, empathy: 2 } },
+                    { text: "较慢，需要1-2个月", value: { adaptability: 2, observation: 2 } },
+                    { text: "很难，很久都不适应", value: { adaptability: 0, focus: 2 } }
+                ]
+            },
+            {
+                id: 10,
+                title: "童年玩游戏时，你是否总不自觉成为团队的组织者？",
+                options: [
+                    { text: "是，总能安排好大家的分工", value: { leadership: 5, expression: 3 } },
+                    { text: "偶尔，大家愿意听我的建议", value: { leadership: 3, logic: 2 } },
+                    { text: "很少，跟着别人玩就行", value: { leadership: 1, adaptability: 2 } },
+                    { text: "从不，喜欢自己玩", value: { leadership: 0, handsOn: 2 } }
+                ]
+            },
+            {
+                id: 11,
+                title: "长大后，当你想创作（写东西/画画/编曲）时，是否总觉得“没灵感”或“不敢动笔”？",
+                options: [
+                    { text: "经常，明明以前很喜欢，现在却不敢尝试", value: { creativity: 4, focus: 2 } },
+                    { text: "偶尔，有想法但懒得落实", value: { creativity: 2, adaptability: 2 } },
+                    { text: "很少，想做就会去做", value: { creativity: 1, leadership: 2 } },
+                    { text: "从不，已经不喜欢这类事了", value: { creativity: 0, logic: 2 } }
+                ]
+            },
+            {
+                id: 12,
+                title: "你是否觉得自己“太敏感”，长大后刻意压抑自己的感受来迎合他人？",
+                options: [
+                    { text: "是，总怕自己的情绪给别人添麻烦", value: { empathy: 4, observation: 2 } },
+                    { text: "偶尔，会隐藏部分真实感受", value: { empathy: 2, expression: 2 } },
+                    { text: "很少，基本会表达真实想法", value: { empathy: 1, leadership: 2 } },
+                    { text: "从不，觉得感受没那么重要", value: { empathy: 0, logic: 2 } }
+                ]
+            },
+            {
+                id: 13,
+                title: "上学时，你是否觉得“标准答案”限制了你的思考，有更好的解法却不敢说？",
+                options: [
+                    { text: "经常，觉得自己的想法更优但怕错", value: { logic: 4, creativity: 2 } },
+                    { text: "偶尔，有不同想法但懒得争辩", value: { logic: 2, adaptability: 2 } },
+                    { text: "很少，觉得标准答案就够了", value: { logic: 1, focus: 2 } },
+                    { text: "从不，按标准答案来最省事", value: { logic: 0, handsOn: 2 } }
+                ]
+            },
+            {
+                id: 14,
+                title: "长大后，你是否在公众场合发言时，觉得自己“表达不清楚”，不如小时候敢说？",
+                options: [
+                    { text: "是，明明有想法却表达不出来", value: { expression: 4, empathy: 2 } },
+                    { text: "偶尔，紧张时会语无伦次", value: { expression: 2, focus: 2 } },
+                    { text: "很少，表达基本没问题", value: { expression: 1, leadership: 2 } },
+                    { text: "从不，发言很流畅", value: { expression: 0, adaptability: 2 } }
+                ]
+            },
+            {
+                id: 15,
+                title: "你是否放弃过手工/DIY/修理这类事，觉得“不如买现成的”或“自己做不好”？",
+                options: [
+                    { text: "是，以前很喜欢做，现在觉得麻烦/没天赋", value: { handsOn: 4, creativity: 2 } },
+                    { text: "偶尔，想做但没时间/没材料", value: { handsOn: 2, logic: 2 } },
+                    { text: "很少，有空还是会做", value: { handsOn: 1, focus: 2 } },
+                    { text: "从不，一直喜欢动手做", value: { handsOn: 0, observation: 2 } }
+                ]
+            },
+            {
+                id: 16,
+                title: "长大后，你是否刻意“变迟钝”，不再关注他人的细节，怕“想太多”？",
+                options: [
+                    { text: "是，刻意忽略细节让自己“麻木”", value: { observation: 4, empathy: 2 } },
+                    { text: "偶尔，会选择性忽略一些细节", value: { observation: 2, intuition: 2 } },
+                    { text: "很少，还是会关注细节", value: { observation: 1, focus: 2 } },
+                    { text: "从不，细节能帮我看清很多事", value: { observation: 0, logic: 2 } }
+                ]
+            },
+            {
+                id: 17,
+                title: "你是否觉得长大后，自己的“第六感”变弱了，不敢再相信自己的直觉？",
+                options: [
+                    { text: "是，总用理性否定自己的直觉", value: { intuition: 4, creativity: 2 } },
+                    { text: "偶尔，会犹豫要不要相信直觉", value: { intuition: 2, empathy: 2 } },
+                    { text: "很少，还是会跟着直觉走", value: { intuition: 1, adaptability: 2 } },
+                    { text: "从不，直觉一直很准", value: { intuition: 0, observation: 2 } }
+                ]
+            },
+            {
+                id: 18,
+                title: "长大后，你是否很难专注做一件事，总被手机/琐事打断，怀念小时候的专注力？",
+                options: [
+                    { text: "是，专注力越来越差，很难沉浸", value: { focus: 4, creativity: 2 } },
+                    { text: "偶尔，需要刻意屏蔽干扰才能专注", value: { focus: 2, handsOn: 2 } },
+                    { text: "很少，基本能保持专注", value: { focus: 1, logic: 2 } },
+                    { text: "从不，专注力一直很好", value: { focus: 0, leadership: 2 } }
+                ]
+            },
+            {
+                id: 19,
+                title: "你是否为了“稳定”，放弃了适应新环境、尝试新事物的勇气？",
+                options: [
+                    { text: "是，宁愿待在舒适区，不敢改变", value: { adaptability: 4, leadership: 2 } },
+                    { text: "偶尔，想尝试但怕失败", value: { adaptability: 2, expression: 2 } },
+                    { text: "很少，还是愿意尝试新事物", value: { adaptability: 1, creativity: 2 } },
+                    { text: "从不，喜欢挑战新环境", value: { adaptability: 0, intuition: 2 } }
+                ]
+            },
+            {
+                id: 20,
+                title: "你是否觉得自己有领导能力，却因“怕出头”“怕负责”而选择退缩？",
+                options: [
+                    { text: "是，明明能带领大家，却不敢站出来", value: { leadership: 4, expression: 2 } },
+                    { text: "偶尔，有机会会考虑，但不主动", value: { leadership: 2, adaptability: 2 } },
+                    { text: "很少，觉得做追随者也挺好", value: { leadership: 1, empathy: 2 } },
+                    { text: "从不，没兴趣当领导", value: { leadership: 0, logic: 2 } }
+                ]
+            },
+            {
+                id: 21,
+                title: "小时候被夸“有天赋”的事，长大后是否因为“不务正业”而放弃？",
+                options: [
+                    { text: "是，家人/老师说没用，就慢慢不做了", value: { creativity: 3, handsOn: 3 } },
+                    { text: "偶尔，还偷偷做，但不敢让别人知道", value: { intuition: 3, focus: 2 } },
+                    { text: "很少，还是会坚持做", value: { expression: 3, leadership: 2 } },
+                    { text: "从不，天赋一直有在发挥", value: { logic: 3, adaptability: 2 } }
+                ]
+            },
+            {
+                id: 22,
+                title: "你是否觉得自己的天赋“不值钱”，不如赚钱的技能重要？",
+                options: [
+                    { text: "是，总觉得天赋不能当饭吃", value: { empathy: 3, creativity: 2 } },
+                    { text: "偶尔，会纠结天赋和现实的平衡", value: { observation: 3, logic: 2 } },
+                    { text: "很少，觉得天赋是珍贵的", value: { focus: 3, handsOn: 2 } },
+                    { text: "从不，一直在发挥天赋的价值", value: { leadership: 3, expression: 2 } }
+                ]
+            },
+            {
+                id: 23,
+                title: "你是否因为害怕“做不好”，而不敢再尝试发挥自己的天赋？",
+                options: [
+                    { text: "是，完美主义让我不敢开始", value: { focus: 3, intuition: 2 } },
+                    { text: "偶尔，会担心结果不如预期", value: { logic: 3, empathy: 2 } },
+                    { text: "很少，做了再说，不怕出错", value: { adaptability: 3, creativity: 2 } },
+                    { text: "从不，享受发挥天赋的过程", value: { expression: 3, handsOn: 2 } }
+                ]
+            },
+            {
+                id: 24,
+                title: "你是否觉得自己的天赋“不被理解”，久而久之就不愿再展示？",
+                options: [
+                    { text: "是，没人懂，干脆不展示了", value: { expression: 3, empathy: 2 } },
+                    { text: "偶尔，只展示给懂的人看", value: { observation: 3, leadership: 2 } },
+                    { text: "很少，不在乎别人是否理解", value: { creativity: 3, intuition: 2 } },
+                    { text: "从不，愿意分享自己的天赋", value: { adaptability: 3, logic: 2 } }
+                ]
+            },
+            {
+                id: 25,
+                title: "如果有机会，你是否愿意重新捡起被埋没的天赋，哪怕只是当作爱好？",
+                options: [
+                    { text: "非常愿意，一直想捡回来", value: { all: 2 } }, // 全维度+2
+                    { text: "愿意，但不知道从哪开始", value: { all: 1 } }, // 全维度+1
+                    { text: "犹豫，怕没时间/没精力", value: { all: 0 } },
+                    { text: "不愿意，觉得过去就过去了", value: { all: -1 } } // 全维度-1
+                ]
+            }
+        ];
+
+        // 天赋解析库（按核心天赋分类，聚焦“被埋没”的主题）
+        const TALENT_ANALYSIS = {
+            creativity: {
+                name: "被尘封的创造天赋",
+                tags: ["想象力", "原创力", "艺术感知", "脑洞"],
+                desc: "你天生拥有天马行空的想象力和无拘无束的创造力，童年时能把平凡的事物变得充满趣味，能编出独一无二的故事、画出充满灵气的画面。但成长过程中，“标准答案”“实用主义”“他人评价”像一道枷锁，让你渐渐不敢表达自己的创意，甚至开始否定“胡思乱想”的价值，最终把这份最珍贵的天赋藏进了心底。",
+                reason: "1. 学校教育强调统一和标准，你的独特想法被贴上“不务正业”“异想天开”的标签；2. 家人更看重“能赚钱”的技能，认为创造力不能当饭吃；3. 自我怀疑：看到别人的“成功模板”，觉得自己的创意不够好，不敢展示；4. 现实压力：为了稳定的生活，放弃了需要试错和自由的创作。",
+                suggestion: "1. 从小事开始：每天花10分钟做无目的的创作（涂鸦、写短句、编小故事），不追求“好看”“有用”；2. 屏蔽外界评价：创作时告诉自己“这只是给自己看的”，放下完美主义；3. 找回童年的快乐：重温小时候喜欢的创作方式，比如折纸、捏橡皮泥，找回无压力的创作感；4. 允许自己“不专业”：创造力无关技巧，只关乎内心的表达，哪怕画得不好、写得幼稚，也是独属于你的珍贵。",
+                scene: "适合尝试创意类爱好（手绘、手账、创意写作、编曲、DIY改造）；职业上可结合本职工作发挥创意（如给报表加有趣的可视化、给方案加新颖的点子）；哪怕只是日常，也可以用创意让生活更有趣（比如给饭菜摆个好看的造型、给礼物做手工包装）。"
+            },
+            empathy: {
+                name: "被压抑的共情天赋",
+                tags: ["情绪感知", "同理心", "治愈力", "细腻"],
+                desc: "你天生拥有超强的情绪感知力，能精准捕捉到他人的喜怒哀乐，甚至能感受到环境中的情绪氛围，是天生的“治愈者”。童年时的你善良、体贴，愿意倾听别人的烦恼，能轻易安抚受伤的小伙伴。但长大后，“太敏感”“想太多”“玻璃心”这些评价让你开始刻意压抑自己的共情力，为了“合群”“不麻烦”，你渐渐忽略自己的感受，也不敢再轻易流露对他人的关心。",
+                reason: "1. 成长过程中被教导“要坚强”“不要太感性”，共情力被当作“软弱”；2. 过度共情导致自己内耗，为了保护自己而关闭感知；3. 怕被误解：主动关心他人时，怕被认为“多管闲事”“别有用心”；4. 社会氛围强调“理性”“独立”，细腻的共情力显得“不合时宜”。",
+                suggestion: "1. 区分“共情”和“内耗”：感知他人情绪是天赋，但不必为他人的情绪负责；2. 从小范围开始：先对亲近的人展示你的共情力，比如认真倾听朋友的烦恼，不用急着给建议，陪伴就好；3. 给自己情绪缓冲：共情后花时间自我安抚，比如独处、深呼吸，避免情绪过载；4. 认可自己的价值：你的共情力是稀缺的，能给身边人带来温暖，这不是软弱，而是珍贵的能力。",
+                scene: "适合尝试陪伴类、治愈类爱好（比如养宠物、做心理倾听者、园艺）；职业上可发挥共情力的优势（如客服、HR、心理咨询、教育）；日常中可以用共情力改善人际关系（比如记住家人的小习惯、察觉朋友的情绪变化并给予关心）。"
+            },
+            logic: {
+                name: "被束缚的逻辑天赋",
+                tags: ["规律洞察", "问题解决", "理性思考", "条理性"],
+                desc: "你天生拥有清晰的逻辑思维和超强的规律洞察力，童年时的你就喜欢解谜、找规律，能快速发现事情的本质，是天生的“问题解决者”。你对数字、结构、因果关系有天生的敏感度，能轻易理清复杂的事情。但长大后，“标准答案”“按部就班”的要求束缚了你的逻辑天赋，你渐渐不敢挑战既定规则，甚至开始怀疑自己的判断，把这份能突破常规的逻辑能力藏了起来。",
+                reason: "1. 教育体系强调“按步骤来”，你的创新解法被认为“偏离考点”；2. 怕犯错：逻辑思考往往需要质疑和挑战，而你怕被认为“抬杠”“叛逆”；3. 现实中的“经验主义”：身边人告诉你“按经验来就好”，否定了你通过逻辑分析得出的结论；4. 缺乏发挥的场景：日常工作生活中，简单重复的事情让你的逻辑天赋无用武之地。",
+                suggestion: "1. 找益智类爱好激活：玩数独、密室逃脱、逻辑推理游戏，让大脑保持活跃；2. 从小问题开始分析：比如分析日常消费的规律、优化家务的流程，把逻辑思维用在小事上；3. 允许自己“质疑”：遇到事情多问一个“为什么”，不用害怕和别人不一样；4. 把逻辑变成工具：用逻辑思维梳理自己的目标、规划时间，让天赋落地到生活中。",
+                scene: "适合尝试策略类、分析类爱好（比如下棋、编程、数据分析、理财）；职业上可发挥逻辑优势（如编程、财务、法律、项目管理）；日常中可以用逻辑思维解决实际问题（比如整理杂乱的衣柜、规划旅行路线、分析购物优惠）。"
+            },
+            expression: {
+                name: "被沉默的表达天赋",
+                tags: ["语言魅力", "感染力", "沟通力", "自信"],
+                desc: "你天生拥有出色的表达能力，童年时的你能言善辩、口齿伶俐，喜欢分享自己的想法，哪怕面对陌生人也能侃侃而谈。你的表达自带感染力，能轻易吸引别人的注意力，是天生的“分享者”。但长大后，“说错话”“被嘲笑”“没人听”的经历让你渐渐沉默，你开始害怕表达，甚至觉得“多说多错”，最终把这份能打动人心的表达天赋埋进了沉默里。",
+                reason: "1. 曾经的表达被否定：说出的想法被嘲笑、反驳，导致自信心受挫；2. 社会氛围强调“少说多做”，表达能力被认为“华而不实”；3. 怕引起关注：不想成为“焦点”，选择隐藏自己的表达欲；4. 过度在意他人评价：总觉得自己的表达不够好，不敢开口。",
+                suggestion: "1. 从小场景练习：比如在朋友圈分享自己的想法、给家人讲故事，先在安全的环境里表达；2. 不用追求“完美表达”：哪怕语无伦次，说出真实想法就好；3. 找到适合的表达形式：如果口头表达紧张，可以先从文字表达（写日记、发评论）开始；4. 认可表达的价值：你的想法值得被听见，表达不是炫耀，而是连接他人的桥梁。",
+                scene: "适合尝试表达类爱好（比如演讲、朗诵、写作、播客）；职业上可发挥表达优势（如销售、教师、主播、公关）；日常中可以用表达天赋传递想法（比如和家人沟通需求、给朋友推荐喜欢的东西）。"
+            },
+            handsOn: {
+                name: "被闲置的动手天赋",
+                tags: ["实操能力", "手工创作", "改造力", "落地性"],
+                desc: "你天生拥有超强的动手能力，童年时的你喜欢拆玩具、组装模型、做手工，能把脑子里的想法变成实实在在的东西，是天生的“创造者”。你对实物的结构、触感有天生的敏感度，能无师自通地修好小物件、做出小手工。但长大后，“没时间”“没材料”“不如买现成的”这些理由让你渐渐放下了动手的乐趣，把这份能让想法落地的动手天赋闲置了起来。",
+                reason: "1. 生活节奏变快，没有耐心慢慢动手做一件事；2. 消费主义影响：觉得“买比做省事”，忽略了动手的乐趣；3. 怕麻烦：动手过程中会出错、会耗时，不如直接买成品；4. 缺乏认可：自己做的东西被认为“不如买的好”，打击了动手的积极性。",
+                suggestion: "1. 从微手工开始：比如拼乐高、折纸、组装小模型，找回动手的乐趣；2. 改造身边的小物件：比如给旧杯子贴贴纸、给旧衣服改款式，不用追求“专业”；3. 允许自己“做不好”：动手的价值在于过程，而不是结果；4. 把动手和实用结合：比如自己做早餐、修小家电，让天赋服务于生活。",
+                scene: "适合尝试手工类爱好（比如木工、陶艺、DIY首饰、改装数码产品）；职业上可发挥动手优势（如手工匠人、工程师、设计师、维修）；日常中可以用动手天赋让生活更有温度（比如做手工礼物、整理收纳、种植绿植）。"
+            },
+            observation: {
+                name: "被忽略的观察天赋",
+                tags: ["细节捕捉", "洞察力", "精准感知", "冷静"],
+                desc: "你天生拥有敏锐的观察力，能注意到别人忽略的细节：他人的微表情、环境的小变化、事物的细微差别，是天生的“观察者”。童年时的你喜欢盯着一个事物看很久，能发现大人都没注意到的小秘密。但长大后，“想太多”“太敏感”“钻牛角尖”的评价让你开始刻意忽略细节，为了“合群”，你渐渐变得“粗线条”，把这份能看清本质的观察天赋忽略了。",
+                reason: "1. 过度观察导致内耗：从细节中解读出太多信息，让自己疲惫；2. 被认为“斤斤计较”：关注细节被当作“小气”“不够大度”；3. 快节奏生活：没时间慢慢观察，只能“走马观花”；4. 怕被认为“别有用心”：观察他人的细节怕被误解为“打探隐私”。",
+                suggestion: "1. 把观察用在积极的地方：比如观察自然的细节（花草的变化、天空的颜色），而非过度解读他人；2. 记录观察到的美好：用手机拍下来、写在本子上，让细节成为生活的小确幸；3. 区分“观察”和“评判”：只描述看到的细节，不急于下结论；4. 认可观察的价值：你的观察力能让你发现别人看不到的美好，也能帮你规避风险。",
+                scene: "适合尝试观察类爱好（比如摄影、写生、观鸟、记录生活）；职业上可发挥观察优势（如侦探、设计师、质检、市场调研）；日常中可以用观察天赋提升生活品质（比如发现好吃的小店、注意到家人的小需求、察觉环境的安全隐患）。"
+            },
+            intuition: {
+                name: "被理性否定的直觉天赋",
+                tags: ["第六感", "潜意识", "决策力", "灵性"],
+                desc: "你天生拥有超强的直觉力，能在没有逻辑依据的情况下做出正确的选择，能提前感知到事情的走向，是天生的“感知者”。童年时的你跟着感觉走，总能避开麻烦、选到喜欢的东西。但长大后，“直觉不可靠”“要理性分析”的教导让你开始否定自己的直觉，凡事都要找“证据”“理由”，最终把这份能指引方向的直觉天赋被理性掩盖了。",
+                reason: "1. 曾经的直觉被否定：跟着感觉做的选择出错一次，就全盘否定直觉；2. 社会强调“理性”“数据”，直觉被认为“不科学”；3. 怕犯错：直觉往往没有理由，怕被认为“任性”“不靠谱”；4. 过度思考：想太多反而掩盖了直觉的声音。",
+                suggestion: "1. 从小选择练习：比如选咖啡口味、选走路路线，先跟着直觉走，再回头验证；2. 给自己“直觉时间”：做决策前先安静1分钟，听听内心的第一感觉；3. 记录直觉时刻：把直觉带来的正确选择记下来，强化对直觉的信任；4. 结合理性和直觉：用直觉找方向，用理性落地，让两者互补。",
+                scene: "适合尝试直觉类爱好（比如冥想、塔罗、占星、创意写作）；职业上可发挥直觉优势（如投资、创业、心理咨询、艺术）；日常中可以用直觉天赋做快速决策（比如选礼物、选穿搭、判断人际关系）。"
+            },
+            focus: {
+                name: "被碎片化的专注天赋",
+                tags: ["沉浸力", "深度思考", "坚持力", "心流"],
+                desc: "你天生拥有超强的专注力，能沉浸在喜欢的事情里忘记时间，童年时的你能对着一本书、一个玩具、一幅画专注几小时，是天生的“沉浸者”。这份专注力能让你把事情做到极致，能在嘈杂的环境中找到自己的节奏。但长大后，手机、信息、琐事把你的注意力切成碎片，你渐渐失去了长时间专注的能力，把这份能创造心流的专注天赋碎片化了。",
+                reason: "1. 信息过载：手机、短视频不断打断注意力，难以长时间专注；2. 多任务处理：总想同时做几件事，分散了专注力；3. 急于求成：希望快速看到结果，没有耐心慢慢专注一件事；4. 缺乏兴趣：长大后做的事情大多不是真心喜欢，难以投入专注。",
+                suggestion: "1. 练习“微专注”：每天花15分钟专注做一件事（比如看书、画画、泡茶），关闭所有干扰；2. 创造专注环境：比如找安静的角落、戴上耳机，减少外界干扰；3. 从喜欢的事开始：先专注做自己喜欢的小事，再慢慢延伸到其他事情；4. 放下“效率焦虑”：专注的价值在于过程，不是速度。",
+                scene: "适合尝试深度类爱好（比如阅读、书法、编程、乐器）；职业上可发挥专注优势（如科研、写作、工艺、设计）；日常中可以用专注天赋提升效率（比如专注做饭、专注和家人聊天、专注完成工作任务）。"
+            },
+            adaptability: {
+                name: "被舒适区困住的适应天赋",
+                tags: ["灵活应变", "快速融入", "抗变化", "生命力"],
+                desc: "你天生拥有超强的适应能力，能快速融入新环境、接受新变化，童年时的你转学、换朋友、换住处都能很快适应，是天生的“生存者”。你对新事物充满好奇，能轻易调整自己的状态适应不同的规则。但长大后，“稳定”“安全”的追求让你被困在舒适区，不敢尝试新环境、新事物，最终把这份能应对变化的适应天赋困在了原地。",
+                reason: "1. 曾经的变化带来过伤害：换环境时的孤独、换工作时的挫折，让你害怕变化；2. 年龄增长后，对“稳定”的需求超过了对“新鲜”的渴望；3. 怕失去现有成果：不敢放弃稳定的工作/生活，尝试新的可能；4. 自我设限：觉得“自己年纪大了，适应不了新事物”。",
+                suggestion: "1. 从小变化开始：比如换一条上班路线、尝试新的食物、认识新的朋友，慢慢突破舒适区；2. 把变化当作学习：每一次适应新环境，都是在激活自己的天赋；3. 认可适应的价值：你的适应力能让你在变化中找到机会，比别人更快站稳脚跟；4. 允许自己“不适应”：适应需要时间，不用逼自己立刻融入。",
+                scene: "适合尝试体验类爱好（比如旅行、尝试新运动、学习新语言）；职业上可发挥适应优势（如销售、导游、跨境工作、项目执行）；日常中可以用适应天赋应对生活变化（比如搬家、换工作、调整作息）。"
+            },
+            leadership: {
+                name: "被恐惧掩盖的领导天赋",
+                tags: ["组织力", "影响力", "责任感", "决策力"],
+                desc: "你天生拥有领导天赋，童年时的你就能组织小伙伴玩游戏、分配任务，能让大家愿意听你的安排，是天生的“组织者”。你有清晰的目标感、强烈的责任感，能看到每个人的优势并发挥出来。但长大后，“怕出头”“怕负责”“怕被讨厌”的恐惧让你选择退缩，宁愿做追随者，也不敢展示自己的领导能力，最终把这份能带领大家的领导天赋掩盖了。",
+                reason: "1. 曾经的领导尝试被否定：组织活动出错，被指责“没能力”，导致自信心受挫；2. 怕承担责任：领导意味着要为结果负责，怕出错、怕担责；3. 怕被孤立：成为领导者会和他人产生距离，怕失去朋友；4. 自我否定：觉得“自己不够优秀，不配当领导”。",
+                suggestion: "1. 从小团队开始：比如组织朋友聚餐、策划家庭活动，慢慢练习组织能力；2. 认可领导的多元形式：领导不一定是“指挥者”，也可以是“服务者”，用自己的能力帮助大家；3. 放下“完美领导”的执念：允许自己犯错，领导能力是在实践中提升的；4. 发挥优势而非控制：领导的核心是整合资源、激发他人，而非强迫别人服从。",
+                scene: "适合尝试组织类爱好（比如带队旅行、组织社群活动、当志愿者队长）；职业上可发挥领导优势（如管理、创业、团队负责人、活动策划）；日常中可以用领导天赋协调人际关系（比如调解朋友矛盾、组织家庭聚会）。"
+            }
+        };
+
+        // 全局变量
+        let userAnswers = {}; // 存储用户答案
+        let userIP = ""; // 用户IP
+        let testRecord = {}; // 测评记录 { ip: { times: 0, expire: 0 } }
+        let talentScores = {}; // 天赋分值
+
+        // DOM元素
+        const welcomePage = document.getElementById("welcome-page");
+        const testPage = document.getElementById("test-page");
+        const resultPage = document.getElementById("result-page");
+        const loadingPage = document.getElementById("loading-page");
+        const startBtn = document.getElementById("start-btn");
+        const submitBtn = document.getElementById("submit-btn");
+        const restartBtn = document.getElementById("restart-btn");
+        const questionsContainer = document.getElementById("questions-container");
+        const limitTip = document.getElementById("limit-tip");
+        const talentName = document.getElementById("talent-name");
+        const talentTags = document.getElementById("talent-tags");
+        const talentDesc = document.getElementById("talent-desc");
+        const talentReason = document.getElementById("talent-reason");
+        const talentSuggestion = document.getElementById("talent-suggestion");
+        const talentScene = document.getElementById("talent-scene");
+
+        // 步骤1：获取用户IP并检查测评次数
+        async function initIPAndCheckLimit() {
+            try {
+                const response = await fetch(CONFIG.ipApi);
+                const data = await response.json();
+                userIP = data.ip || "unknown_ip"; // 兼容IP获取失败的情况
+                
+                // 从localStorage读取测评记录
+                const savedRecord = localStorage.getItem("talent_test_record");
+                testRecord = savedRecord ? JSON.parse(savedRecord) : {};
+                
+                // 检查记录是否过期
+                const now = Date.now();
+                if (testRecord[userIP] && testRecord[userIP].expire < now) {
+                    delete testRecord[userIP]; // 过期则清空
+                }
+                
+                // 初始化记录
+                if (!testRecord[userIP]) {
+                    testRecord[userIP] = {
+                        times: 0,
+                        expire: now + CONFIG.expireHours * 60 * 60 * 1000
+                    };
+                }
+                
+                // 显示次数提示
+                const remainTimes = CONFIG.maxTimes - testRecord[userIP].times;
+                if (remainTimes <= 0) {
+                    limitTip.textContent = `今日测评次数已用尽（每日限${CONFIG.maxTimes}次），请24小时后再试！`;
+                    startBtn.disabled = true;
+                    startBtn.style.background = "#95a5a6";
+                } else {
+                    limitTip.textContent = `今日剩余测评次数：${remainTimes}次`;
+                }
+                
+                // 保存记录到localStorage
+                localStorage.setItem("talent_test_record", JSON.stringify(testRecord));
+            } catch (error) {
+                // IP获取失败时，用随机标识替代
+                userIP = "random_" + Math.random().toString(36).substr(2, 8);
+                limitTip.textContent = "IP检测失败，仍可测评（每日限3次）";
+                initIPAndCheckLimit(); // 重试一次
+            }
+        }
+
+        // 步骤2：渲染测试题目
+        function renderQuestions() {
+            questionsContainer.innerHTML = "";
+            QUESTIONS.forEach(question => {
+                const questionEl = document.createElement("div");
+                questionEl.className = "question";
+                questionEl.innerHTML = `
+                    <div class="question-title">${question.id}. ${question.title}</div>
+                    <div class="options">
+                        ${question.options.map((option, idx) => `
+                            <div class="option" data-question-id="${question.id}" data-option-idx="${idx}">
+                                ${option.text}
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+                questionsContainer.appendChild(questionEl);
+                
+                // 选项点击事件
+                const options = questionEl.querySelectorAll(".option");
+                options.forEach(option => {
+                    option.addEventListener("click", () => {
+                        // 取消同题其他选项的选中状态
+                        options.forEach(opt => opt.classList.remove("selected"));
+                        // 选中当前选项
+                        option.classList.add("selected");
+                        // 保存答案
+                        const qId = option.dataset.questionId;
+                        const oIdx = option.dataset.optionIdx;
+                        userAnswers[qId] = {
+                            questionId: qId,
+                            optionIdx: oIdx,
+                            value: question.options[oIdx].value
+                        };
+                        // 检查是否所有题目都已作答
+                        checkAllAnswered();
+                    });
+                });
+            });
+        }
+
+        // 步骤3：检查是否所有题目都已作答
+        function checkAllAnswered() {
+            const allAnswered = Object.keys(userAnswers).length === QUESTIONS.length;
+            submitBtn.disabled = !allAnswered;
+            if (allAnswered) {
+                submitBtn.style.background = "#9b59b6";
+            } else {
+                submitBtn.style.background = "#95a5a6";
+            }
+        }
+
+        // 步骤4：计算天赋分值
+        function calculateTalentScores() {
+            // 初始化各天赋分值为0
+            talentScores = TALENT_DIMENSIONS.reduce((obj, item) => {
+                obj[item.key] = 0;
+                return obj;
+            }, {});
+            
+            // 累加分值
+            Object.values(userAnswers).forEach(answer => {
+                Object.entries(answer.value).forEach(([key, score]) => {
+                    if (key === "all") {
+                        // 全维度加分
+                        Object.keys(talentScores).forEach(talentKey => {
+                            talentScores[talentKey] += score;
+                        });
+                    } else {
+                        // 单个维度加分
+                        talentScores[key] += score;
+                    }
+                });
+            });
+            
+            // 找到最高分的天赋
+            let maxScore = 0;
+            let mainTalent = "creativity";
+            Object.entries(talentScores).forEach(([talent, score]) => {
+                if (score > maxScore) {
+                    maxScore = score;
+                    mainTalent = talent;
+                }
+            });
+            
+            return mainTalent;
+        }
+
+        // 步骤5：绘制雷达图
+        function drawRadarChart() {
+            const ctx = document.getElementById("talentRadarChart").getContext("2d");
+            
+            // 准备雷达图数据
+            const labels = TALENT_DIMENSIONS.map(item => item.name);
+            const data = TALENT_DIMENSIONS.map(item => talentScores[item.key]);
+            
+            // 销毁已有图表（避免重复绘制）
+            if (window.talentChart) {
+                window.talentChart.destroy();
+            }
+            
+            // 创建雷达图
+            window.talentChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '你的天赋分值',
+                        data: data,
+                        backgroundColor: 'rgba(155, 89, 182, 0.2)',
+                        borderColor: 'rgba(155, 89, 182, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(155, 89, 182, 1)',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 12,
+                                    family: "Microsoft YaHei"
+                                },
+                                color: '#2c3e50'
+                            },
+                            ticks: {
+                                backdropColor: 'transparent',
+                                color: '#7f8c8d',
+                                stepSize: 5
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 30
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 12,
+                                    family: "Microsoft YaHei"
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}：${context.raw}分`;
+                                }
+                            }
+                        }
+                    },
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // 步骤6：显示结果
+        function showResult(mainTalent) {
+            const analysis = TALENT_ANALYSIS[mainTalent];
+            // 渲染文字结果
+            talentName.textContent = analysis.name;
+            // 渲染天赋标签
+            talentTags.innerHTML = analysis.tags.map(tag => `<span class="talent-tag">${tag}</span>`).join("");
+            talentDesc.textContent = analysis.desc;
+            talentReason.textContent = analysis.reason;
+            talentSuggestion.textContent = analysis.suggestion;
+            talentScene.textContent = analysis.scene;
+            
+            // 绘制雷达图
+            drawRadarChart();
+            
+            // 切换页面
+            loadingPage.classList.remove("active");
+            resultPage.classList.add("active");
+            
+            // 更新测评次数
+            testRecord[userIP].times += 1;
+            localStorage.setItem("talent_test_record", JSON.stringify(testRecord));
+        }
+
+        // 页面切换函数
+        function switchPage(fromPage, toPage) {
+            fromPage.classList.remove("active");
+            toPage.classList.add("active");
+        }
+
+        // 事件监听
+        startBtn.addEventListener("click", () => {
+            userAnswers = {}; // 重置答案
+            renderQuestions();
+            switchPage(welcomePage, testPage);
+        });
+
+        submitBtn.addEventListener("click", () => {
+            switchPage(testPage, loadingPage);
+            // 模拟加载效果（提升体验）
+            setTimeout(() => {
+                const mainTalent = calculateTalentScores();
+                showResult(mainTalent);
+            }, 2000);
+        });
+
+        restartBtn.addEventListener("click", () => {
+            // 检查剩余次数
+            const remainTimes = CONFIG.maxTimes - testRecord[userIP].times;
+            if (remainTimes <= 0) {
+                limitTip.textContent = `今日测评次数已用尽（每日限${CONFIG.maxTimes}次），请24小时后再试！`;
+                switchPage(resultPage, welcomePage);
+                startBtn.disabled = true;
+                startBtn.style.background = "#95a5a6";
+                return;
+            }
+            
+            userAnswers = {};
+            switchPage(resultPage, testPage);
+            renderQuestions();
+        });
+
+        // 初始化
+        window.onload = initIPAndCheckLimit;
+    </script>
+</body>
+</html>
